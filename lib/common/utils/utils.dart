@@ -1,0 +1,38 @@
+import 'dart:io';
+
+import 'package:flutter/material.dart';
+import 'package:image_picker/image_picker.dart';
+
+
+void showSnackBar({required BuildContext context, required String content}) {
+  ScaffoldMessenger.of(context).showSnackBar(
+    SnackBar(
+      content: Text(
+        content,
+        style: const TextStyle(color: Colors.white),
+      ),
+      backgroundColor: Colors.red,
+      showCloseIcon: true,
+    ),
+  );
+}
+
+Future<File?> pickImageFromGallery(BuildContext context) async {
+  File? image;
+
+  try {
+    final ImagePicker imagePicker = ImagePicker();
+    final pickedImage = await imagePicker.pickImage(source: ImageSource.camera);
+    if (pickedImage != null) {
+      image = File(pickedImage.path);
+    }
+  } catch (e) {
+    if (context.mounted) {
+      showSnackBar(
+        context: context,
+        content: e.toString(),
+      );
+    }
+  }
+  return image;
+}

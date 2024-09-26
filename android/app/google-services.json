@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "580101716502",
+    "project_id": "whatsclone-9d0d6",
+    "storage_bucket": "whatsclone-9d0d6.appspot.com"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:580101716502:android:00db76167c4de375de5337",
+        "android_client_info": {
+          "package_name": "com.example.whatsclone"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyD3kyRHWMvBIx00NKMUvUg504ud1v456ms"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
