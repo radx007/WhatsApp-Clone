@@ -50,7 +50,11 @@ class MyApp extends ConsumerWidget {
                 error: err.toString(),
               );
             },
-            loading: ()=> const Loader(),
+            loading: () => const Scaffold(
+                backgroundColor: backgroundColor,
+                body:  Loader(
+                  size: 100,
+                )),
           ),
     );
   }

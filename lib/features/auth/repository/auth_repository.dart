@@ -117,7 +117,7 @@ class AuthRepository {
         name: name,
         uid: uid,
         profilePic: photoUrl,
-        phoneNumber: auth.currentUser!.uid,
+        phoneNumber: auth.currentUser!.phoneNumber!,
         isOnline: true,
         groupId: [],
       );
@@ -139,5 +139,13 @@ class AuthRepository {
         );
       }
     }
+  }
+
+  Stream<UserModel> userData(String userId) {
+    return firestore.collection('users').doc(userId).snapshots().map(
+          (event) => UserModel.fromMap(
+            event.data()!,
+          ),
+        );
   }
 }

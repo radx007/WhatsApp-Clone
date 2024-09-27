@@ -19,7 +19,10 @@ class ContactsList extends StatelessWidget {
                 onTap: () {
                   Navigator.of(context).push(
                     MaterialPageRoute(
-                      builder: (ctx) => const MobileChatScreen(),
+                      builder: (ctx) => const MobileChatScreen(
+                        name: 'wait',
+                        uid: 'wait',
+                      ),
                     ),
                   );
                 },
