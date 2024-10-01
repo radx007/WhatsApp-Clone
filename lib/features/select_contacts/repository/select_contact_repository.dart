@@ -5,7 +5,7 @@ import 'package:flutter_contacts/flutter_contacts.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:whatsclone/common/utils/utils.dart';
 import 'package:whatsclone/models/user_model.dart';
-import 'package:whatsclone/screens/mobile_chat_screen.dart';
+import 'package:whatsclone/features/chat/screens/mobile_chat_screen.dart';
 
 final selectContactsRepositoryProvider = Provider(
   (ref) => SelectContactRepository(

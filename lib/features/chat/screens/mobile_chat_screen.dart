@@ -3,8 +3,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:whatsclone/colors.dart';
 import 'package:whatsclone/common/widgets/loader.dart';
 import 'package:whatsclone/features/auth/controller/auth_controller.dart';
+import 'package:whatsclone/features/chat/widgets/bottom_chat_field.dart';
 import 'package:whatsclone/models/user_model.dart';
-import 'package:whatsclone/widgets/chat_list.dart';
+import 'package:whatsclone/features/chat/widgets/chat_list.dart';
 
 class MobileChatScreen extends ConsumerWidget {
   static const routeName = '/mobile-chat-screeen';
@@ -25,12 +26,13 @@ class MobileChatScreen extends ConsumerWidget {
         title: Row(
           children: [
             StreamBuilder<UserModel>(
-              stream: ref.read(authControllerProvider).userDataById(uid).distinct(),
+              stream:
+                  ref.read(authControllerProvider).userDataById(uid).distinct(),
               builder: (context, snapshot) {
                 if (snapshot.connectionState == ConnectionState.waiting) {
                   return const Loader(size: 10);
                 }
-                if ( snapshot.hasData && snapshot.data!.isOnline) {
+                if (snapshot.hasData && snapshot.data!.isOnline) {
                   return const Icon(
                     Icons.circle,
                     color: Colors.green,
@@ -72,43 +74,10 @@ class MobileChatScreen extends ConsumerWidget {
           },
           child: Column(
             children: [
-              const Expanded(child: ChatList()),
-              TextField(
-                decoration: InputDecoration(
-                  focusColor: messageColor,
-                  filled: true,
-                  fillColor: mobileChatBoxColor,
-                  hintText: 'Type a message',
-                  contentPadding: const EdgeInsets.only(left: 20),
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(20),
-                    borderSide: const BorderSide(
-                      width: 0,
-                      style: BorderStyle.none,
-                    ),
-                  ),
-                  prefixIcon: const Padding(
-                    padding: EdgeInsets.symmetric(horizontal: 20),
-                    child: Icon(
-                      Icons.emoji_emotions,
-                      color: Colors.grey,
-                    ),
-                  ),
-                  suffixIcon: const Padding(
-                    padding: EdgeInsets.symmetric(horizontal: 20),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Icon(Icons.camera, color: Colors.grey),
-                        SizedBox(width: 8),
-                        Icon(Icons.attach_file, color: Colors.grey),
-                        SizedBox(width: 8),
-                        Icon(Icons.money, color: Colors.grey),
-                      ],
-                    ),
-                  ),
-                ),
+              const Expanded(
+                child: ChatList(),
               ),
+              BottomChatField(),
             ],
           ),
         ),

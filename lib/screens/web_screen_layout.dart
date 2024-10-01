@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:whatsclone/colors.dart';
-import 'package:whatsclone/widgets/chat_list.dart';
+import 'package:whatsclone/features/chat/widgets/chat_list.dart';
 import 'package:whatsclone/widgets/contacts_list.dart';
 import 'package:whatsclone/widgets/web_chat_appbar.dart';
 import 'package:whatsclone/widgets/web_profile_bar.dart';

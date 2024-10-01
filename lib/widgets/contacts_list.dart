@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:whatsclone/colors.dart';
 import 'package:whatsclone/info.dart';
-import 'package:whatsclone/screens/mobile_chat_screen.dart';
+import 'package:whatsclone/features/chat/screens/mobile_chat_screen.dart';
 
 class ContactsList extends StatelessWidget {
   const ContactsList({super.key});

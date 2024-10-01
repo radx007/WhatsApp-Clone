@@ -11,7 +11,6 @@ class Loader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    print('Loadinggggggg');
     return Center(
       child: SizedBox(
         width: size, // Change this value to your desired width
