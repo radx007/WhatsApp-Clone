@@ -1,17 +1,42 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:whatsclone/colors.dart';
+import 'package:whatsclone/features/chat/controller/chat_controller.dart';
 
-class BottomChatField extends StatefulWidget {
+class BottomChatField extends ConsumerStatefulWidget {
+  final String recieverUserId;
   const BottomChatField({
+    required this.recieverUserId,
     super.key,
   });
 
   @override
-  State<BottomChatField> createState() => _BottomChatFieldState();
+  ConsumerState<BottomChatField> createState() => _BottomChatFieldState();
 }
 
-class _BottomChatFieldState extends State<BottomChatField> {
+class _BottomChatFieldState extends ConsumerState<BottomChatField> {
   bool isShowSendButton = false;
+  final TextEditingController _messageController = TextEditingController();
+
+  void sendTextMessage() async {
+    if (isShowSendButton) {
+      ref.read(chatControllerProvider).sendTextMessage(
+            context: context,
+            text: _messageController.text.trim(),
+            recieverUserId: widget.recieverUserId,
+          );
+
+      setState(() {
+        _messageController.text = '';
+      });
+    }
+  }
+
+  @override
+  void dispose() {
+    super.dispose();
+    _messageController.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -23,6 +48,7 @@ class _BottomChatFieldState extends State<BottomChatField> {
           child: Padding(
             padding: const EdgeInsets.all(8.0),
             child: TextField(
+              controller: _messageController,
               decoration: InputDecoration(
                 focusColor: messageColor,
                 filled: true,
@@ -91,7 +117,7 @@ class _BottomChatFieldState extends State<BottomChatField> {
                   setState(() {
                     isShowSendButton = true;
                   });
-                }else if (value.isEmpty && isShowSendButton) {
+                } else if (value.isEmpty && isShowSendButton) {
                   setState(() {
                     isShowSendButton = false;
                   });
@@ -104,7 +130,10 @@ class _BottomChatFieldState extends State<BottomChatField> {
           padding: const EdgeInsets.only(bottom: 8, right: 2, left: 2, top: 8),
           child: CircleAvatar(
             backgroundColor: const Color(0xFF128C7E),
-            child:  Icon(isShowSendButton? Icons.send : Icons.mic),
+            child: GestureDetector(
+              onTap: sendTextMessage,
+              child: Icon(isShowSendButton ? Icons.send : Icons.mic),
+            ),
           ),
         ),
       ],

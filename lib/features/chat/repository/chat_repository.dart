@@ -2,9 +2,20 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:uuid/uuid.dart';
+import 'package:whatsclone/common/enums/message_enum.dart';
 import 'package:whatsclone/common/utils/utils.dart';
 import 'package:whatsclone/models/chat_contact.dart';
+import 'package:whatsclone/models/message.dart';
 import 'package:whatsclone/models/user_model.dart';
+
+final chatRepositoryProvider = Provider<ChatRepository>(
+  (ref) => ChatRepository(
+    firestore: FirebaseFirestore.instance,
+    auth: FirebaseAuth.instance,
+  ),
+);
 
 class ChatRepository {
   final FirebaseFirestore firestore;
@@ -59,8 +70,40 @@ class ChatRepository {
     required String messageId,
     required String senderUsername,
     required String recieverUsername,
+    required MessageEnum messageType,
   }) async {
-    
+    final message = Message(
+      senderId: auth.currentUser!.uid,
+      recieverId: recieverUserId,
+      text: text,
+      type: messageType,
+      timeSent: timeSent,
+      messageId: messageId,
+      isSeen: false,
+    );
+
+    // users -> sender id -> chats -> reciever id -> messages -> message id -> store message
+    await firestore
+        .collection('users')
+        .doc(auth.currentUser!.uid)
+        .collection('chats')
+        .doc(recieverUserId)
+        .collection('messages')
+        .doc(messageId)
+        .set(
+          message.toMap(),
+        );
+    // users -> reciever id -> chats -> sender id -> messages -> message id -> store message
+    await firestore
+        .collection('users')
+        .doc(recieverUserId)
+        .collection('chats')
+        .doc(auth.currentUser!.uid)
+        .collection('messages')
+        .doc(messageId)
+        .set(
+          message.toMap(),
+        );
   }
 
   void sendTextMessage({
@@ -76,6 +119,8 @@ class ChatRepository {
           await firestore.collection('users').doc(recieverUserId).get();
       recieverUserData = UserModel.fromMap(userDataMap.data()!);
 
+      var messageId = const Uuid().v1();
+
       _saveDataToContactsSubCollection(
         senderUser,
         recieverUserData,
@@ -84,7 +129,15 @@ class ChatRepository {
         recieverUserId,
       );
 
-      // _saveMessageToMessageSubCollection();
+      _saveMessageToMessageSubCollection(
+        recieverUserId: recieverUserId,
+        text: text,
+        timeSent: timeSent,
+        messageId: messageId,
+        senderUsername: senderUser.name,
+        recieverUsername: recieverUserData.name,
+        messageType: MessageEnum.text,
+      );
     } catch (e) {
       if (context.mounted) {
         showSnackBar(
