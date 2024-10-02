@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:uuid/uuid.dart';
 import 'package:whatsclone/common/enums/message_enum.dart';
 import 'package:whatsclone/common/utils/utils.dart';
+
 import 'package:whatsclone/models/chat_contact.dart';
 import 'package:whatsclone/models/message.dart';
 import 'package:whatsclone/models/user_model.dart';
@@ -26,12 +27,38 @@ class ChatRepository {
     required this.auth,
   });
 
+  Stream<List<ChatContact>> getChatContacts() {
+    return firestore
+        .collection('users')
+        .doc(auth.currentUser!.uid)
+        .collection('chats')
+        .snapshots()
+        .asyncMap((event) async {
+      List<ChatContact> contacts = [];
+      for (var document in event.docs) {
+        var chatContact = ChatContact.fromMap(document.data());
+        var userData = await firestore
+            .collection('users')
+            .doc(chatContact.contactId)
+            .get();
+        var user = UserModel.fromMap(userData.data()!);
+        contacts.add(ChatContact(
+            name: user.name,
+            profilePic: user.profilePic,
+            contactId: user.uid,
+            timeSent: chatContact.timeSent,
+            lastMessage: chatContact.lastMessage));
+      }
+      return contacts;
+    });
+  }
+
   void _saveDataToContactsSubCollection(
     UserModel senderUserData,
     UserModel recieverUserData,
     String text,
     DateTime timesent,
-    String revieverUserId,
+    String recieverUserId,
   ) async {
     // users -> reciever user id -> chats -> current user id -> set data
     var recieverChatContact = ChatContact(
@@ -43,7 +70,7 @@ class ChatRepository {
     );
     await firestore
         .collection('users')
-        .doc(revieverUserId)
+        .doc(recieverUserId)
         .collection('chats')
         .doc(senderUserData.uid)
         .set(recieverChatContact.toMap());
@@ -59,7 +86,7 @@ class ChatRepository {
         .collection('users')
         .doc(senderUserData.uid)
         .collection('chats')
-        .doc(revieverUserId)
+        .doc(recieverUserId)
         .set(senderChatContact.toMap());
   }
 
