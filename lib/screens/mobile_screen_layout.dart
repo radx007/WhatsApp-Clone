@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:whatsclone/colors.dart';
 import 'package:whatsclone/features/select_contacts/screens/select_contacts_screen.dart';
-import 'package:whatsclone/widgets/contacts_list.dart';
+import 'package:whatsclone/features/chat/widgets/contacts_list.dart';
 
 class MobileScreenLayout extends StatelessWidget {
   const MobileScreenLayout({super.key});

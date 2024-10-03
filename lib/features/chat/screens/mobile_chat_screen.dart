@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:whatsclone/colors.dart';
+import 'package:whatsclone/common/widgets/error.dart';
 import 'package:whatsclone/common/widgets/loader.dart';
 import 'package:whatsclone/features/auth/controller/auth_controller.dart';
 import 'package:whatsclone/features/chat/widgets/bottom_chat_field.dart';
-import 'package:whatsclone/models/user_model.dart';
 import 'package:whatsclone/features/chat/widgets/chat_list.dart';
 
 class MobileChatScreen extends ConsumerWidget {
@@ -25,28 +25,31 @@ class MobileChatScreen extends ConsumerWidget {
         backgroundColor: appBarColor,
         title: Row(
           children: [
-            StreamBuilder<UserModel>(
-              stream:
-                  ref.read(authControllerProvider).userDataById(uid).distinct(),
-              builder: (context, snapshot) {
-                if (snapshot.connectionState == ConnectionState.waiting) {
-                  return const Loader(size: 10);
-                }
-                if (snapshot.hasData && snapshot.data!.isOnline) {
-                  return const Icon(
-                    Icons.circle,
-                    color: Colors.green,
-                    size: 15,
-                  );
-                } else {
-                  return const Icon(
-                    Icons.circle,
-                    color: Colors.grey,
-                    size: 15,
-                  );
-                }
-              },
-            ),
+            ref.watch(chatStatusProvider(uid)).when(
+                  data: (data) {
+                    if (data!.isOnline) {
+                      return const Icon(
+                        Icons.circle,
+                        color: Colors.green,
+                        size: 15,
+                      );
+                    } else {
+                      return const Icon(
+                        Icons.circle,
+                        color: Colors.grey,
+                        size: 15,
+                      );
+                    }
+                  },
+                  error: (err, trace) {
+                    return ErrorScreen(
+                      error: err.toString(),
+                    );
+                  },
+                  loading: () => const Loader(
+                    size: 10,
+                  ),
+                ),
             const SizedBox(width: 5),
             Text(name),
           ],
@@ -74,8 +77,10 @@ class MobileChatScreen extends ConsumerWidget {
           },
           child: Column(
             children: [
-              const Expanded(
-                child: ChatList(),
+              Expanded(
+                child: ChatList(
+                  contactId: uid,
+                ),
               ),
               BottomChatField(
                 recieverUserId: uid,

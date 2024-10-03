@@ -1,3 +1,4 @@
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:whatsclone/colors.dart';
@@ -20,22 +21,21 @@ class _BottomChatFieldState extends ConsumerState<BottomChatField> {
 
   void sendTextMessage() async {
     if (isShowSendButton) {
+      // Sending the text message logic
       ref.read(chatControllerProvider).sendTextMessage(
             context: context,
             text: _messageController.text.trim(),
             recieverUserId: widget.recieverUserId,
           );
 
-      setState(() {
-        _messageController.text = '';
-      });
-    }
-  }
+      // Clear the text field after sending
+      _messageController.clear(); // This sets the text to an empty string
 
-  @override
-  void dispose() {
-    super.dispose();
-    _messageController.dispose();
+      // Update the send button state
+      isShowSendButton =
+          false; // This will change the send button to the mic icon
+      setState(() {});
+    }
   }
 
   @override
@@ -130,10 +130,11 @@ class _BottomChatFieldState extends ConsumerState<BottomChatField> {
           padding: const EdgeInsets.only(bottom: 8, right: 2, left: 2, top: 8),
           child: CircleAvatar(
             backgroundColor: const Color(0xFF128C7E),
-            child: GestureDetector(
-              onTap: sendTextMessage,
-              child: Icon(isShowSendButton ? Icons.send : Icons.mic),
+            child: IconButton(
+              onPressed: (){},
+              icon: Icon(isShowSendButton ? Icons.send : Icons.mic),
             ),
+            
           ),
         ),
       ],

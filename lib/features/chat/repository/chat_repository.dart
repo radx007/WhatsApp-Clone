@@ -11,6 +11,8 @@ import 'package:whatsclone/models/chat_contact.dart';
 import 'package:whatsclone/models/message.dart';
 import 'package:whatsclone/models/user_model.dart';
 
+
+
 final chatRepositoryProvider = Provider<ChatRepository>(
   (ref) => ChatRepository(
     firestore: FirebaseFirestore.instance,
@@ -50,6 +52,24 @@ class ChatRepository {
             lastMessage: chatContact.lastMessage));
       }
       return contacts;
+    });
+  }
+
+  Stream<List<Message>> getChatMessages({required String contactId}) {
+    return firestore
+        .collection('users')
+        .doc(auth.currentUser!.uid)
+        .collection('chats')
+        .doc(contactId)
+        .collection('messages')
+        .orderBy('timeSent')
+        .snapshots()
+        .map((event) {
+      List<Message> messages = [];
+      for (var document in event.docs) {
+        messages.add(Message.fromMap(document.data()));
+      }
+      return messages;
     });
   }
 

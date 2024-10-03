@@ -16,6 +16,10 @@ final userDataAuthProvider = FutureProvider((ref) async {
   return authController.getUserData();
 });
 
+final chatStatusProvider = StreamProvider.family<UserModel?, String>((ref, contactId) {
+  return ref.watch(authControllerProvider).userDataById(contactId);
+});
+
 class AuthController {
   final AuthRepository authRepository;
   final ProviderRef ref;

@@ -4,6 +4,15 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:whatsclone/features/auth/controller/auth_controller.dart';
 import 'package:whatsclone/features/chat/repository/chat_repository.dart';
 import 'package:whatsclone/models/chat_contact.dart';
+import 'package:whatsclone/models/message.dart';
+
+final chatMessagesProvider = StreamProvider.family<List<Message>, String>((ref, contactId) {
+  return ref.watch(chatControllerProvider).getChatMessages(contactId: contactId);
+});
+
+final getChatContactProvider = StreamProvider<List<ChatContact>>((ref) {
+  return ref.watch(chatControllerProvider).chatContacts();
+});
 
 final chatControllerProvider = Provider<ChatController>((ref) {
   final ChatRepository chatRepository = ref.read(chatRepositoryProvider);
@@ -20,6 +29,10 @@ class ChatController {
     required this.chatRepository,
     required this.ref,
   });
+
+  Stream<List<Message>> getChatMessages({required String contactId}) {
+    return chatRepository.getChatMessages(contactId: contactId);
+  }
 
   Stream<List<ChatContact>> chatContacts() {
     return chatRepository.getChatContacts();
