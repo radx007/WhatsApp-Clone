@@ -1,7 +1,10 @@
+import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:whatsclone/colors.dart';
+import 'package:whatsclone/common/enums/message_enum.dart';
+import 'package:whatsclone/common/utils/utils.dart';
 import 'package:whatsclone/features/chat/controller/chat_controller.dart';
 
 class BottomChatField extends ConsumerStatefulWidget {
@@ -27,16 +30,38 @@ class _BottomChatFieldState extends ConsumerState<BottomChatField> {
             text: _messageController.text.trim(),
             recieverUserId: widget.recieverUserId,
           );
-
-      // Clear the text field after sending
-      _messageController.clear(); // This sets the text to an empty string
-
-      // Update the send button state
-      isShowSendButton =
-          false; // This will change the send button to the mic icon
-      setState(() {});
+      
+      setState(() {
+        _messageController.clear();
+        isShowSendButton = false;
+      });
     }
   }
+
+  void sendFileMessage(File file, MessageEnum fileEnum) {
+    ref.read(chatControllerProvider).sendFileMessage(
+          context: context,
+          file: file,
+          recieverUserId: widget.recieverUserId,
+          messageEnum: fileEnum,
+        );
+  }
+
+  void selectImage() async {
+    File? image = await pickImageFromGallery(context);
+    if (image != null) {
+      sendFileMessage(image, MessageEnum.image);
+    }
+  }
+
+  void selectVideo() async {
+    File? video = await pickVideoFromGallery(context);
+    if (video != null) {
+      sendFileMessage(video, MessageEnum.video);
+    }
+  }
+
+  
 
   @override
   Widget build(BuildContext context) {
@@ -93,15 +118,15 @@ class _BottomChatFieldState extends ConsumerState<BottomChatField> {
                     mainAxisAlignment: MainAxisAlignment.start,
                     children: [
                       IconButton(
-                        onPressed: () {},
+                        onPressed: selectImage,
                         icon: const Icon(
-                          Icons.camera,
+                          Icons.camera_alt,
                           color: Colors.grey,
                           size: 25,
                         ),
                       ),
                       IconButton(
-                        onPressed: () {},
+                        onPressed: selectVideo,
                         icon: const Icon(
                           Icons.attach_file,
                           color: Colors.grey,
@@ -131,10 +156,11 @@ class _BottomChatFieldState extends ConsumerState<BottomChatField> {
           child: CircleAvatar(
             backgroundColor: const Color(0xFF128C7E),
             child: IconButton(
-              onPressed: (){},
-              icon: Icon(isShowSendButton ? Icons.send : Icons.mic),
+              onPressed: sendTextMessage,
+              icon: Icon(
+                isShowSendButton ? Icons.send : Icons.mic,
+              ),
             ),
-            
           ),
         ),
       ],

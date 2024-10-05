@@ -36,3 +36,24 @@ Future<File?> pickImageFromGallery(BuildContext context) async {
   }
   return image;
 }
+
+
+Future<File?> pickVideoFromGallery(BuildContext context) async {
+  File? video;
+
+  try {
+    final ImagePicker videoPicker = ImagePicker();
+    final pickedvideo = await videoPicker.pickVideo(source: ImageSource.camera);
+    if (pickedvideo != null) {
+      video = File(pickedvideo.path);
+    }
+  } catch (e) {
+    if (context.mounted) {
+      showSnackBar(
+        context: context,
+        content: e.toString(),
+      );
+    }
+  }
+  return video;
+}

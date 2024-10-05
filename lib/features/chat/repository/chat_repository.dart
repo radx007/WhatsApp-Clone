@@ -1,17 +1,18 @@
 // ignore_for_file: public_member_api_docs, sort_constructors_first
+import 'dart:io';
+
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:uuid/uuid.dart';
 import 'package:whatsclone/common/enums/message_enum.dart';
+import 'package:whatsclone/common/repositories/common_firebase_storage_repository.dart';
 import 'package:whatsclone/common/utils/utils.dart';
 
 import 'package:whatsclone/models/chat_contact.dart';
 import 'package:whatsclone/models/message.dart';
 import 'package:whatsclone/models/user_model.dart';
-
-
 
 final chatRepositoryProvider = Provider<ChatRepository>(
   (ref) => ChatRepository(
@@ -191,6 +192,74 @@ class ChatRepository {
           context: context,
           content: e.toString(),
         );
+      }
+    }
+  }
+
+  void sendFileMessage({
+    required BuildContext context,
+    required File file,
+    required String recieverUserId,
+    required UserModel senderUserData,
+    required ProviderRef ref,
+    required MessageEnum messageEnum,
+  }) async {
+    try {
+      var timeSent = DateTime.now();
+      var messageId = const Uuid().v1();
+
+      String imageUrl = await ref
+          .read(commonFirebaseStorageRepositoryProvider)
+          .storeFileToFirebase(
+            'chat/${messageEnum.type}/${senderUserData.uid}/$recieverUserId/$messageId',
+            file,
+          );
+      UserModel recieverUserData;
+      var userDataMap =
+          await firestore.collection('users').doc(recieverUserId).get();
+      recieverUserData = UserModel.fromMap(userDataMap.data()!);
+
+      String contactMSG;
+
+      switch (messageEnum) {
+        case MessageEnum.image:
+          contactMSG = '📷 Photo';
+          break;
+        case MessageEnum.video:
+          contactMSG = '🎬 Video';
+          break;
+        case MessageEnum.audio:
+          contactMSG = '🎙️ Audio';
+          break;
+
+        case MessageEnum.gif:
+          contactMSG = 'GIF';
+          break;
+
+        default:
+          contactMSG = 'Undefied';
+      }
+
+      _saveDataToContactsSubCollection(
+        senderUserData,
+        recieverUserData,
+        contactMSG,
+        timeSent,
+        recieverUserId,
+      );
+
+      _saveMessageToMessageSubCollection(
+        recieverUserId: recieverUserId,
+        text: imageUrl,
+        timeSent: timeSent,
+        messageId: messageId,
+        senderUsername: senderUserData.name,
+        recieverUsername: recieverUserData.name,
+        messageType: messageEnum,
+      );
+    } catch (e) {
+      if (context.mounted) {
+        showSnackBar(context: context, content: e.toString());
       }
     }
   }

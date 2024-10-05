@@ -74,7 +74,7 @@ class _UserInformationScreenState extends ConsumerState<UserInformationScreen> {
                     backgroundImage: image != null
                         ? FileImage(image!)
                         : const NetworkImage(
-                            'https://png.pngitem.com/pimgs/s/130-1300400_user-hd-png-download.png',
+                            'https://scontent.fczl2-2.fna.fbcdn.net/v/t39.30808-6/461553353_1105944367558248_2630453888469953400_n.jpg?stp=dst-jpg_p526x296&_nc_cat=1&ccb=1-7&_nc_sid=833d8c&_nc_eui2=AeGqfN-tdiDWt81jZk7UOyH7j2MAsivl4uiPYwCyK-Xi6F4qMLgtYuzE3bCgeguL-DZ3cnW8QsbcBB9PRiV1G6wJ&_nc_ohc=1H8vtiIVaaIQ7kNvgFeFTyn&_nc_ht=scontent.fczl2-2.fna&_nc_gid=AG85bK8aGl6DrLXSsdu_CWN&oh=00_AYA1W67gNj3MjTQUuwDnAqfA3Q7M2SWt4ypBk3AbYfhf-w&oe=67043E35',
                           ),
                   ),
                   Positioned(

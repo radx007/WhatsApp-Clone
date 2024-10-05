@@ -1,3 +1,4 @@
+
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -8,7 +9,7 @@ import 'package:whatsclone/features/auth/controller/auth_controller.dart';
 import 'package:whatsclone/features/landing/screens/landing_screen.dart';
 import 'package:whatsclone/firebase_options.dart';
 import 'package:whatsclone/router.dart';
-import 'package:whatsclone/screens/mobile_screen_layout.dart';
+import 'package:whatsclone/screens/mobile_layout_screen.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -43,7 +44,7 @@ class MyApp extends ConsumerWidget {
               if (user == null) {
                 return const LandingScreen();
               }
-              return const MobileScreenLayout();
+              return const MobileLayoutScreen();
             },
             error: (err, trace) {
               return ErrorScreen(

@@ -7,9 +7,8 @@ import 'package:whatsclone/common/widgets/error.dart';
 import 'package:whatsclone/common/widgets/loader.dart';
 
 import 'package:whatsclone/features/chat/controller/chat_controller.dart';
-
-import 'package:whatsclone/widgets/my_message_card.dart';
-import 'package:whatsclone/widgets/sender_message_card.dart';
+import 'package:whatsclone/features/chat/widgets/my_message_card.dart';
+import 'package:whatsclone/features/chat/widgets/sender_message_card.dart';
 
 class ChatList extends ConsumerStatefulWidget {
   final String contactId;
@@ -24,14 +23,6 @@ class ChatList extends ConsumerStatefulWidget {
 
 class _ChatListState extends ConsumerState<ChatList> {
   final ScrollController _scrollController = ScrollController();
-  // @override
-  // void initState() {
-  //   super.initState();
-  //   // Ensure the list is scrolled to the bottom when the screen loads
-  //   WidgetsBinding.instance.addPostFrameCallback((_) {
-  //     _scrollToBottom();
-  //   });
-  // }
 
   void _scrollToBottom() {
     _scrollController.animateTo(
@@ -63,6 +54,7 @@ class _ChatListState extends ConsumerState<ChatList> {
             var timeSent = DateFormat.Hm().format(message.timeSent);
             if (message.senderId == FirebaseAuth.instance.currentUser!.uid) {
               return MyMessageCard(
+                type: message.type,
                 message: message.text,
                 date: timeSent,
               );
@@ -71,6 +63,7 @@ class _ChatListState extends ConsumerState<ChatList> {
             return SenderMessageCard(
               message: message.text,
               date: timeSent,
+              type: message.type,
             );
           },
         );

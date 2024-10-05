@@ -13,10 +13,12 @@ final authControllerProvider = Provider((ref) {
 
 final userDataAuthProvider = FutureProvider((ref) async {
   final authController = ref.watch(authControllerProvider);
+  
   return authController.getUserData();
 });
 
-final chatStatusProvider = StreamProvider.family<UserModel?, String>((ref, contactId) {
+final chatStatusProvider =
+    StreamProvider.family<UserModel?, String>((ref, contactId) {
   return ref.watch(authControllerProvider).userDataById(contactId);
 });
 
@@ -59,5 +61,9 @@ class AuthController {
 
   Stream<UserModel> userDataById(String userId) {
     return authRepository.userData(userId);
+  }
+
+  void setUserState(bool isOnline) {
+    authRepository.setUserState(isOnline);
   }
 }

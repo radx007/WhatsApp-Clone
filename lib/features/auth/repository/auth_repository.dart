@@ -10,7 +10,7 @@ import 'package:whatsclone/common/utils/utils.dart';
 import 'package:whatsclone/features/auth/screens/otp_screen.dart';
 import 'package:whatsclone/features/auth/screens/user_information_screen.dart';
 import 'package:whatsclone/models/user_model.dart';
-import 'package:whatsclone/screens/mobile_screen_layout.dart';
+import 'package:whatsclone/screens/mobile_layout_screen.dart';
 
 final authRepositoryProvider = Provider(
   (ref) => AuthRepository(
@@ -29,13 +29,18 @@ class AuthRepository {
   });
 
   Future<UserModel?> getCurrentUserData() async {
-    var userData =
-        await firestore.collection('users').doc(auth.currentUser?.uid).get();
-    UserModel? user;
-    if (userData.data() != null) {
-      user = UserModel.fromMap(userData.data()!);
+    try {
+      var userData =
+          await firestore.collection('users').doc(auth.currentUser?.uid).get();
+      UserModel? user;
+      if (userData.data() != null) {
+        user = UserModel.fromMap(userData.data()!);
+      }
+
+      return user;
+    } catch (e) {
+      throw ();
     }
-    return user;
   }
 
   void signInWithPhone(BuildContext context, String phoneNumber) async {
@@ -106,7 +111,7 @@ class AuthRepository {
     try {
       String uid = auth.currentUser!.uid;
       String photoUrl =
-          'https://png.pngitem.com/pimgs/s/130-1300400_user-hd-png-download.png';
+          'https://scontent.fczl2-2.fna.fbcdn.net/v/t39.30808-6/461553353_1105944367558248_2630453888469953400_n.jpg?stp=dst-jpg_p526x296&_nc_cat=1&ccb=1-7&_nc_sid=833d8c&_nc_eui2=AeGqfN-tdiDWt81jZk7UOyH7j2MAsivl4uiPYwCyK-Xi6F4qMLgtYuzE3bCgeguL-DZ3cnW8QsbcBB9PRiV1G6wJ&_nc_ohc=1H8vtiIVaaIQ7kNvgFeFTyn&_nc_ht=scontent.fczl2-2.fna&_nc_gid=AG85bK8aGl6DrLXSsdu_CWN&oh=00_AYA1W67gNj3MjTQUuwDnAqfA3Q7M2SWt4ypBk3AbYfhf-w&oe=67043E35';
 
       if (profilePic != null) {
         photoUrl = await ref
@@ -126,7 +131,7 @@ class AuthRepository {
       if (context.mounted) {
         Navigator.pushAndRemoveUntil(
           context,
-          MaterialPageRoute(builder: (ctx) => const MobileScreenLayout()),
+          MaterialPageRoute(builder: (ctx) => const MobileLayoutScreen()),
           (routr) => false,
         );
       }
@@ -147,5 +152,12 @@ class AuthRepository {
             event.data()!,
           ),
         );
+  }
+
+  void setUserState(bool isOnline) async {
+    await firestore
+        .collection('users')
+        .doc(auth.currentUser!.uid)
+        .update({'isOnline': isOnline});
   }
 }
