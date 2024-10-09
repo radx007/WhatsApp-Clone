@@ -9,7 +9,6 @@ import 'package:whatsclone/features/chat/repository/chat_repository.dart';
 import 'package:whatsclone/models/chat_contact.dart';
 import 'package:whatsclone/models/message.dart';
 
-
 final chatMessagesProvider =
     StreamProvider.family<List<Message>, String>((ref, contactId) {
   return ref
@@ -57,7 +56,6 @@ class ChatController {
             recieverUserId: recieverUserId,
             senderUser: data!,
           ),
-          
         );
   }
 
@@ -76,6 +74,21 @@ class ChatController {
             ref: ref,
             messageEnum: messageEnum,
           ),
+        );
+  }
+
+  void sendGIFMessage({
+    required BuildContext context,
+    required String gifUrl,
+    required String recieverUserId,
+    
+  }) {
+    ref.read(userDataAuthProvider).whenData(
+          (value) => chatRepository.sendGIFMessage(
+              context: context,
+              gifUrl: gifUrl,
+              recieverUserId: recieverUserId,
+              senderUser: value!),
         );
   }
 }

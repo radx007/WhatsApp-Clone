@@ -1,8 +1,9 @@
 import 'dart:io';
 
-import 'package:flutter/material.dart';
-import 'package:image_picker/image_picker.dart';
 
+import 'package:flutter/material.dart';
+import 'package:giphy_get/giphy_get.dart';
+import 'package:image_picker/image_picker.dart';
 
 void showSnackBar({required BuildContext context, required String content}) {
   ScaffoldMessenger.of(context).showSnackBar(
@@ -37,7 +38,6 @@ Future<File?> pickImageFromGallery(BuildContext context) async {
   return image;
 }
 
-
 Future<File?> pickVideoFromGallery(BuildContext context) async {
   File? video;
 
@@ -56,4 +56,23 @@ Future<File?> pickVideoFromGallery(BuildContext context) async {
     }
   }
   return video;
+}
+
+Future<GiphyGif?> pickGIF(BuildContext context) async {
+  GiphyGif? gif;
+  try {
+    gif = await GiphyGet.getGif(
+      context: context,
+      apiKey: 'PxeBSUZafwlBV6FpEy8TjrgDmU9ks91x',
+      lang: GiphyLanguage.english,
+    );
+  } catch (e) {
+    if (context.mounted) {
+      showSnackBar(
+        context: context,
+        content: e.toString(),
+      );
+    }
+  }
+  return gif;
 }

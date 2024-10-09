@@ -1,8 +1,10 @@
 import 'dart:io';
 
 import 'package:emoji_picker_flutter/emoji_picker_flutter.dart';
+// import 'package:enough_giphy_flutter/enough_giphy_flutter.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:giphy_get/giphy_get.dart';
 import 'package:whatsclone/colors.dart';
 import 'package:whatsclone/common/enums/message_enum.dart';
 import 'package:whatsclone/common/utils/utils.dart';
@@ -68,6 +70,14 @@ class _BottomChatFieldState extends ConsumerState<BottomChatField> {
         );
   }
 
+  void sendGIFMessage(String gifUrl) {
+    ref.read(chatControllerProvider).sendGIFMessage(
+          context: context,
+          gifUrl: gifUrl,
+          recieverUserId: widget.recieverUserId,
+        );
+  }
+
   void selectImage() async {
     File? image = await pickImageFromGallery(context);
     if (image != null) {
@@ -79,6 +89,13 @@ class _BottomChatFieldState extends ConsumerState<BottomChatField> {
     File? video = await pickVideoFromGallery(context);
     if (video != null) {
       sendFileMessage(video, MessageEnum.video);
+    }
+  }
+
+  void selectGIF() async {
+    GiphyGif? gif = await pickGIF(context);
+    if (gif != null) {
+      sendGIFMessage(gif.images!.original!.url);
     }
   }
 
@@ -119,6 +136,7 @@ class _BottomChatFieldState extends ConsumerState<BottomChatField> {
               child: Padding(
                 padding: const EdgeInsets.all(8.0),
                 child: TextField(
+                  enabled: true,
                   focusNode: focusNode,
                   controller: _messageController,
                   decoration: InputDecoration(
@@ -149,7 +167,7 @@ class _BottomChatFieldState extends ConsumerState<BottomChatField> {
                             ),
                           ),
                           IconButton(
-                            onPressed: () {},
+                            onPressed: selectGIF,
                             icon: const Icon(
                               Icons.gif,
                               color: Colors.grey,
@@ -221,6 +239,29 @@ class _BottomChatFieldState extends ConsumerState<BottomChatField> {
                 setState(() {
                   _messageController.text =
                       _messageController.text + emoji.emoji;
+                  if (_messageController.text.isNotEmpty && !isShowSendButton) {
+                    isShowSendButton = true;
+                  } else if (_messageController.text.isEmpty &&
+                      isShowSendButton) {
+                    isShowSendButton = false;
+                  }
+                });
+              },
+              onBackspacePressed: () {
+                setState(() {
+                  // Get the current text
+                  final currentText = _messageController.text;
+                  // Remove the last character or emoji if the text is not empty
+                  if (currentText.isNotEmpty) {
+                    _messageController.text =
+                        currentText.substring(0, currentText.length - 2);
+                  }
+                  // Update the send button visibility based on the text content
+                  if (_messageController.text.isEmpty) {
+                    isShowSendButton = false;
+                  } else {
+                    isShowSendButton = true;
+                  }
                 });
               },
               config: Config(

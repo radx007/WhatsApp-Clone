@@ -24,12 +24,18 @@ class ChatList extends ConsumerStatefulWidget {
 class _ChatListState extends ConsumerState<ChatList> {
   final ScrollController _scrollController = ScrollController();
 
-  void _scrollToBottom() {
-    _scrollController.animateTo(
-      _scrollController.position.extentTotal,
-      duration: const Duration(milliseconds: 300),
-      curve: Curves.easeOut,
-    );
+  void _scrollToBottom({bool force = false}) {
+    if (_scrollController.hasClients) {
+    if (force) {
+      _scrollController.jumpTo(_scrollController.position.maxScrollExtent);
+    } else {
+      _scrollController.animateTo(
+        _scrollController.position.maxScrollExtent,
+        duration: const Duration(milliseconds: 300),
+        curve: Curves.easeOut,
+      );
+    }
+  }
   }
 
   @override
