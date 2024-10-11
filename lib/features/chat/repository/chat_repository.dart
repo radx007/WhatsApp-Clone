@@ -7,6 +7,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:uuid/uuid.dart';
 import 'package:whatsclone/common/enums/message_enum.dart';
+import 'package:whatsclone/common/providers/message_reply_provider.dart';
 import 'package:whatsclone/common/repositories/common_firebase_storage_repository.dart';
 import 'package:whatsclone/common/utils/utils.dart';
 
@@ -119,6 +120,8 @@ class ChatRepository {
     required String senderUsername,
     required String recieverUsername,
     required MessageEnum messageType,
+    required MessageReply? messageReply,
+    required MessageEnum repliedMessageType,
   }) async {
     final message = Message(
       senderId: auth.currentUser!.uid,
@@ -128,6 +131,13 @@ class ChatRepository {
       timeSent: timeSent,
       messageId: messageId,
       isSeen: false,
+      repliedMessage: messageReply == null ? '' : messageReply.message,
+      repliedTo: messageReply == null
+          ? ''
+          : messageReply.isMe
+              ? senderUsername
+              : recieverUsername,
+      repliedMessageType: repliedMessageType,
     );
 
     // users -> sender id -> chats -> reciever id -> messages -> message id -> store message
@@ -159,6 +169,7 @@ class ChatRepository {
     required String text,
     required String recieverUserId,
     required UserModel senderUser,
+    required MessageReply? messageReply,
   }) async {
     try {
       var timeSent = DateTime.now();
@@ -185,6 +196,9 @@ class ChatRepository {
         senderUsername: senderUser.name,
         recieverUsername: recieverUserData.name,
         messageType: MessageEnum.text,
+        messageReply: messageReply,
+        repliedMessageType:
+            messageReply == null ? MessageEnum.text : messageReply.messageEnum,
       );
     } catch (e) {
       if (context.mounted) {
@@ -203,6 +217,7 @@ class ChatRepository {
     required UserModel senderUserData,
     required ProviderRef ref,
     required MessageEnum messageEnum,
+    required MessageReply? messageReply,
   }) async {
     try {
       var timeSent = DateTime.now();
@@ -256,6 +271,9 @@ class ChatRepository {
         senderUsername: senderUserData.name,
         recieverUsername: recieverUserData.name,
         messageType: messageEnum,
+        messageReply: messageReply,
+        repliedMessageType:
+            messageReply == null ? MessageEnum.text : messageReply.messageEnum,
       );
     } catch (e) {
       if (context.mounted) {
@@ -269,6 +287,7 @@ class ChatRepository {
     required String gifUrl,
     required String recieverUserId,
     required UserModel senderUser,
+    required MessageReply? messageReply,
   }) async {
     try {
       var timeSent = DateTime.now();
@@ -295,7 +314,48 @@ class ChatRepository {
         senderUsername: senderUser.name,
         recieverUsername: recieverUserData.name,
         messageType: MessageEnum.gif,
+        messageReply: messageReply,
+        repliedMessageType:
+            messageReply == null ? MessageEnum.text : messageReply.messageEnum,
       );
+    } catch (e) {
+      if (context.mounted) {
+        showSnackBar(
+          context: context,
+          content: e.toString(),
+        );
+      }
+    }
+  }
+
+  void setChatMessageSeen({
+    required BuildContext context,
+    required String recieverUserId,
+    required String messageId,
+  }) async {
+    try {
+      // to the reciever
+      await firestore
+        .collection('users')
+        .doc(auth.currentUser!.uid)
+        .collection('chats')
+        .doc(recieverUserId)
+        .collection('messages')
+        .doc(messageId)
+        .update(
+          {'isSeen': true,}
+        );
+    // to the sender
+    await firestore
+        .collection('users')
+        .doc(recieverUserId)
+        .collection('chats')
+        .doc(auth.currentUser!.uid)
+        .collection('messages')
+        .doc(messageId)
+        .update(
+          {'isSeen': true,}
+        );
     } catch (e) {
       if (context.mounted) {
         showSnackBar(

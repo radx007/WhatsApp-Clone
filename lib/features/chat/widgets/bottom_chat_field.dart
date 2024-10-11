@@ -10,8 +10,10 @@ import 'package:path_provider/path_provider.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:whatsclone/colors.dart';
 import 'package:whatsclone/common/enums/message_enum.dart';
+import 'package:whatsclone/common/providers/message_reply_provider.dart';
 import 'package:whatsclone/common/utils/utils.dart';
 import 'package:whatsclone/features/chat/controller/chat_controller.dart';
+import 'package:whatsclone/features/chat/widgets/message_reply_preview.dart';
 
 class BottomChatField extends ConsumerStatefulWidget {
   final String recieverUserId;
@@ -162,8 +164,11 @@ class _BottomChatFieldState extends ConsumerState<BottomChatField> {
 
   @override
   Widget build(BuildContext context) {
+    final messageReply = ref.watch(messageReplyProvider);
+    final isShowMessageReply = messageReply != null;
     return Column(
       children: [
+        isShowMessageReply ? const MessageReplyPreview() : SizedBox(),
         Row(
           mainAxisAlignment: MainAxisAlignment.center,
           crossAxisAlignment: CrossAxisAlignment.center,
